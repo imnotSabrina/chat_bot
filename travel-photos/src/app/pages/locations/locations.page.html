@@ -1,0 +1,122 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button *ngIf="!selectedLocation"></ion-menu-button>
+      <ion-button *ngIf="selectedLocation" (click)="backToList()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ selectedLocation ? '📍 Detalhes' : '🗺️ Minhas Viagens' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="!selectedLocation && locations.length > 0">
+      <ion-button (click)="clearAllPhotos()">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  <!-- Lista de Localizações -->
+  <div class="locations-container" *ngIf="!selectedLocation">
+    
+    <!-- Estado vazio -->
+    <div class="empty-state" *ngIf="locations.length === 0">
+      <ion-icon name="map-outline" class="empty-icon"></ion-icon>
+      <h2>Nenhuma viagem registrada</h2>
+      <p>Comece capturando fotos dos seus lugares favoritos!</p>
+      <ion-button routerLink="/capture-photo" color="primary" size="large">
+        <ion-icon slot="start" name="camera"></ion-icon>
+        Capturar Primeira Foto
+      </ion-button>
+    </div>
+
+    <!-- Lista de localizações -->
+    <div class="locations-list" *ngIf="locations.length > 0">
+      <h2 class="section-title">
+        <ion-icon name="location"></ion-icon>
+        Locais Visitados ({{ locations.length }})
+      </h2>
+
+      <ion-card *ngFor="let location of locations" (click)="selectLocation(location)" class="location-card">
+        <div class="card-image">
+          <img [src]="location.photos[0].photoUrl" alt="Foto do local">
+          <div class="photo-count-badge">
+            <ion-icon name="images"></ion-icon>
+            {{ location.count }}
+          </div>
+        </div>
+        <ion-card-content>
+          <h3>{{ location.photos[0].locationName }}</h3>
+          <p class="coordinates">
+            <ion-icon name="navigate"></ion-icon>
+            {{ location.latitude.toFixed(4) }}, {{ location.longitude.toFixed(4) }}
+          </p>
+          <p class="date">
+            <ion-icon name="calendar"></ion-icon>
+            {{ formatDate(location.photos[0].timestamp) }}
+          </p>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Detalhes da Localização -->
+  <div class="location-details" *ngIf="selectedLocation">
+    <ion-card class="info-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="location"></ion-icon>
+          {{ selectedLocation.photos[0].locationName }}
+        </ion-card-title>
+        <ion-card-subtitle>
+          {{ selectedLocation.count }} foto(s) neste local
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="coordinates-box">
+          <p>
+            <strong>Coordenadas:</strong><br>
+            Latitude: {{ selectedLocation.latitude.toFixed(6) }}<br>
+            Longitude: {{ selectedLocation.longitude.toFixed(6) }}
+          </p>
+          <ion-button 
+            size="small" 
+            fill="outline" 
+            (click)="openInMaps(selectedLocation.latitude, selectedLocation.longitude)">
+            <ion-icon slot="start" name="map"></ion-icon>
+            Abrir no Maps
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Grid de fotos -->
+    <div class="photos-grid">
+      <h3 class="section-title">
+        <ion-icon name="images"></ion-icon>
+        Fotos
+      </h3>
+      
+      <ion-card *ngFor="let photo of selectedLocation.photos" class="photo-card">
+        <img [src]="photo.photoUrl" alt="Foto">
+        <ion-card-content>
+          <p class="photo-date">
+            <ion-icon name="time"></ion-icon>
+            {{ formatDate(photo.timestamp) }}
+          </p>
+          <ion-button 
+            expand="block" 
+            color="danger" 
+            fill="outline" 
+            size="small"
+            (click)="deletePhoto(photo)">
+            <ion-icon slot="start" name="trash"></ion-icon>
+            Excluir
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+</ion-content>

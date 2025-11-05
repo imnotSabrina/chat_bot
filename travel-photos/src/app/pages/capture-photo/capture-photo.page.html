@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>📸 Capturar Foto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="capture-container">
+    
+    <!-- Área de preview da foto -->
+    <div class="photo-preview" *ngIf="!capturedPhoto">
+      <ion-icon name="camera-outline" class="camera-icon"></ion-icon>
+      <p>Nenhuma foto capturada</p>
+    </div>
+
+    <div class="photo-preview captured" *ngIf="capturedPhoto">
+      <img [src]="capturedPhoto" alt="Foto capturada">
+    </div>
+
+    <!-- Botões de captura -->
+    <div class="action-buttons" *ngIf="!capturedPhoto">
+      <ion-button expand="block" color="primary" (click)="takePhoto()" size="large">
+        <ion-icon slot="start" name="camera"></ion-icon>
+        Tirar Foto
+      </ion-button>
+
+      <ion-button expand="block" color="secondary" (click)="selectFromGallery()" size="large">
+        <ion-icon slot="start" name="images"></ion-icon>
+        Galeria
+      </ion-button>
+    </div>
+
+    <!-- Formulário de localização -->
+    <div class="location-form" *ngIf="capturedPhoto">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>📍 Informações do Local</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-label position="floating">Nome do Local</ion-label>
+            <ion-input 
+              [(ngModel)]="locationName" 
+              placeholder="Ex: Torre Eiffel, Praia de Copacabana..."
+              type="text">
+            </ion-input>
+          </ion-item>
+
+          <div class="coordinates" *ngIf="currentLocation">
+            <p>
+              <ion-icon name="location"></ion-icon>
+              <strong>Coordenadas:</strong><br>
+              Lat: {{ currentLocation.latitude.toFixed(6) }}<br>
+              Lng: {{ currentLocation.longitude.toFixed(6) }}
+            </p>
+          </div>
+
+          <div class="coordinates" *ngIf="!currentLocation">
+            <p>
+              <ion-icon name="location-outline"></ion-icon>
+              Obtendo localização...
+            </p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Botões de ação -->
+      <div class="action-buttons">
+        <ion-button expand="block" color="success" (click)="savePhoto()" size="large">
+          <ion-icon slot="start" name="save"></ion-icon>
+          Salvar Foto
+        </ion-button>
+
+        <ion-button expand="block" color="danger" fill="outline" (click)="discardPhoto()">
+          <ion-icon slot="start" name="trash"></ion-icon>
+          Descartar
+        </ion-button>
+      </div>
+    </div>
+
+  </div>
+</ion-content>
